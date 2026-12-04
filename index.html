@@ -1,138 +1,31 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111827">
-<title>Pattern Projector – Calibration Stage 2</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><title>Pattern Projector</title>
 <style>
-:root{color-scheme:dark;--bg:#111827;--panel:#1f2937;--line:#374151;--text:#f9fafb;--muted:#cbd5e1;--accent:#38bdf8;--good:#86efac;--warn:#fcd34d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:900px;margin:auto;padding:16px}h1{font-size:1.35rem;margin:0 0 6px}p{margin:6px 0 12px;color:var(--muted)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
-button,input{font:inherit}button{background:#0ea5e9;color:#062033;border:0;border-radius:10px;padding:11px 14px;font-weight:700;margin:4px 4px 4px 0}
-button.secondary{background:#475569;color:white}button:disabled{opacity:.45}
-.controls{display:flex;flex-wrap:wrap;gap:6px}.stage{position:relative;width:100%;background:#020617;border-radius:10px;overflow:hidden;min-height:220px}
-video,canvas{display:block;width:100%;height:auto}canvas{position:absolute;inset:0;touch-action:manipulation}
-#video{transform:scaleX(-1)}#overlay{pointer-events:auto}
-.status{padding:10px;border-radius:9px;background:#0f172a;color:var(--muted);margin-top:8px}
-.good{color:var(--good)}.warn{color:var(--warn)}
-label{display:block;margin:8px 0 4px;color:var(--muted)}input{width:110px;padding:9px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:white}
-ol{padding-left:22px;color:var(--muted)}.small{font-size:.9rem}
-#result{font-size:1.05rem;font-weight:650}
-</style>
-</head>
-<body>
-<main>
-<h1>Pattern Projector – Calibration Stage 2</h1>
-<p>This test measures a printed 1-inch square in the iPad camera image. It does not yet change the projector image.</p>
-<div class="panel">
-  <div class="controls">
-    <button id="start">Start rear camera</button>
-    <button id="capture" class="secondary" disabled>Freeze camera image</button>
-    <button id="resume" class="secondary" disabled>Resume camera</button>
-    <button id="reset" class="secondary">Reset points</button>
-  </div>
-  <div class="stage" id="stage">
-    <video id="video" autoplay playsinline muted></video>
-    <canvas id="overlay"></canvas>
-  </div>
-  <div class="status" id="status">Camera not started. Allow Safari to use the camera when prompted.</div>
-</div>
-<div class="panel">
-  <b>Mark one printed 1-inch square</b>
-  <ol>
-    <li>Position the camera so a printed square on your cutting mat is clearly visible.</li>
-    <li>Tap the four corners of that same square on the image, in order: top-left, top-right, bottom-right, bottom-left.</li>
-    <li>Keep the square away from the very edge of the camera image if possible.</li>
-  </ol>
-  <div class="controls">
-    <button id="calculate" disabled>Calculate measurement</button>
-    <button id="undo" class="secondary" disabled>Undo last point</button>
-  </div>
-  <div id="result" class="status">No points selected yet.</div>
-  <p class="small">The measurement is in camera-image pixels. It helps us assess visibility and distortion; it is not the projected size in inches.</p>
-</div>
-<div class="panel">
-  <b>What this stage tells us</b>
-  <p>We are checking whether the camera can reliably see the mat's printed reference grid. The next step is to use camera observations of projected test marks to calculate projector-to-mat alignment. A camera view alone cannot determine that mapping accurately.</p>
-</div>
-</main>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#111827;color:#f8fafc;font:16px/1.45 system-ui;padding:14px}main{max-width:850px;margin:auto}h1{font-size:1.3rem}p{color:#cbd5e1}.panel{background:#1f2937;border:1px solid #475569;border-radius:12px;padding:13px;margin:12px 0}button{font:inherit;font-weight:650;border:0;border-radius:9px;padding:10px 13px;margin:3px;background:#38bdf8;color:#082f49}button.secondary{background:#475569;color:white}button:disabled{opacity:.4}.controls{display:flex;flex-wrap:wrap;gap:5px}.status{padding:9px;background:#0b1220;border-radius:8px;margin-top:9px;color:#cbd5e1}.small{font-size:.9rem}#cameraWrap{position:relative;background:#020617;border-radius:9px;overflow:hidden;min-height:180px}#video,#snapshot{display:block;width:100%;height:auto}#snapshot{display:none;touch-action:manipulation}#marks{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}#projector{display:none;position:fixed;inset:0;z-index:9999;background:#050505}#projectorGrid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(57,255,136,.85) 1px,transparent 1px),linear-gradient(to bottom,rgba(57,255,136,.85) 1px,transparent 1px);background-size:100px 100px}#projectorGrid:after{content:"";position:absolute;left:50%;top:50%;width:200px;height:200px;transform:translate(-50%,-50%);border:2px solid #ff4545}#projectorControls{position:absolute;z-index:2;top:env(safe-area-inset-top,8px);left:8px;right:8px;display:flex;gap:5px;flex-wrap:wrap;background:rgba(0,0,0,.75);padding:6px;border-radius:10px}#projectorControls button{font-size:14px;padding:8px 10px}#gridLabel{font-size:13px;padding:5px}
+</style></head><body><main id="main">
+<h1>Pattern Projector – Camera + Grid</h1><p>The camera and projector grid are separate views. The camera can stay running while you display a clean grid.</p>
+<section class="panel"><div class="controls"><button id="start">Start rear camera</button><button id="freeze" class="secondary" disabled>Freeze camera image</button><button id="resume" class="secondary" disabled>Resume camera</button><button id="showProjector">Projector view</button></div>
+<div id="cameraWrap"><video id="video" autoplay playsinline muted></video><canvas id="snapshot" style="display:none"></canvas><canvas id="marks"></canvas></div><div id="cameraStatus" class="status">Camera not started. Allow Safari camera access when prompted.</div></section>
+<section class="panel"><b>Measure a printed 1-inch square</b><p class="small">Freeze the camera image, then tap its four corners in order: top-left, top-right, bottom-right, bottom-left.</p><div class="controls"><button id="calculate" disabled>Calculate measurement</button><button id="undo" class="secondary" disabled>Undo point</button><button id="clear" class="secondary">Clear points</button></div><div id="result" class="status">No points selected.</div></section>
+<section class="panel"><b>Projector grid size</b><p class="small">Adjust the displayed grid spacing. This is not yet a calibrated inch measurement.</p><div class="controls"><button id="smaller" class="secondary">− 5 px</button><button id="larger" class="secondary">+ 5 px</button><button id="resetGrid" class="secondary">Reset to 100 px</button></div><div class="status" id="gridSize">Grid spacing: 100 screen pixels</div></section>
+</main><div id="projector"><div id="projectorGrid"></div><div id="projectorControls"><button id="exitProjector" class="secondary">Exit projector view</button><button id="gridMinus" class="secondary">− 5 px</button><button id="gridPlus" class="secondary">+ 5 px</button><span id="gridLabel">100 px squares</span></div></div>
 <script>
-const video=document.getElementById('video'), canvas=document.getElementById('overlay'), ctx=canvas.getContext('2d');
-const statusEl=document.getElementById('status'), resultEl=document.getElementById('result');
-let stream=null, frozen=false, points=[], imageW=0,imageH=0, displayW=0, displayH=0, frozenImage=null;
-function setStatus(t,cls=''){statusEl.textContent=t;statusEl.className='status '+cls}
-function fitCanvas(){
- const r=video.getBoundingClientRect(), dpr=Math.max(1,window.devicePixelRatio||1);
- displayW=r.width; displayH=video.videoHeight? r.width*video.videoHeight/video.videoWidth : r.height;
- canvas.style.width=displayW+'px';canvas.style.height=displayH+'px';
- canvas.width=Math.round(displayW*dpr);canvas.height=Math.round(displayH*dpr);
- ctx.setTransform(dpr,0,0,dpr,0,0); draw();
-}
-function draw(){
- if(!displayW||!displayH)return;
- ctx.clearRect(0,0,displayW,displayH);
- points.forEach((p,i)=>{
-   const x=p.x*displayW,y=p.y*displayH;
-   ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fillStyle='#f97316';ctx.fill();
-   ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke();
-   ctx.fillStyle='white';ctx.font='bold 15px system-ui';ctx.fillText(String(i+1),x+10,y-9);
- });
- if(points.length>1){
-  ctx.beginPath();ctx.moveTo(points[0].x*displayW,points[0].y*displayH);
-  points.slice(1).forEach(p=>ctx.lineTo(p.x*displayW,p.y*displayH));
-  if(points.length===4)ctx.closePath();
-  ctx.strokeStyle='#22c55e';ctx.lineWidth=3;ctx.stroke();
- }
-}
-async function start(){
- try{
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
-  video.srcObject=stream;await video.play();frozen=false;
-  video.onloadedmetadata=()=>{fitCanvas();setStatus('Rear camera running. Tap “Freeze camera image” when the mat grid is clear.','good')};
-  document.getElementById('capture').disabled=false;
-  document.getElementById('resume').disabled=true;
- }catch(e){setStatus('Could not start camera: '+e.message+'. Check Safari camera permission and use the HTTPS GitHub Pages address.','warn')}
-}
-function capture(){
- if(!video.videoWidth)return;
- const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;
- c.getContext('2d').drawImage(video,0,0,c.width,c.height);
- frozenImage=c;video.pause();frozen=true;
- // Keep the frozen frame visible in the video element by drawing it as a background image.
- video.style.visibility='hidden';
- const url=c.toDataURL('image/jpeg',.92);document.getElementById('stage').style.background=`center / 100% 100% no-repeat url(${url})`;
- document.getElementById('resume').disabled=false;
- setStatus('Image frozen. Tap the four corners of one printed square.','good');
-}
-function resume(){
- video.style.visibility='visible';document.getElementById('stage').style.background='#020617';
- video.play();frozen=false;points=[];resultEl.textContent='No points selected yet.';draw();
- document.getElementById('resume').disabled=true;setStatus('Camera running again.');
-}
-canvas.addEventListener('pointerdown',e=>{
- if(!frozen)return;
- const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
- if(points.length<4){points.push({x,y});draw();}
- document.getElementById('calculate').disabled=points.length!==4;
- document.getElementById('undo').disabled=points.length===0;
- if(points.length===4)setStatus('Four corners selected. Check the green outline follows the printed square.','good');
-});
-document.getElementById('start').onclick=start;
-document.getElementById('capture').onclick=capture;
-document.getElementById('resume').onclick=resume;
-document.getElementById('reset').onclick=()=>{points=[];draw();resultEl.textContent='No points selected yet.';document.getElementById('calculate').disabled=true;document.getElementById('undo').disabled=true;setStatus(frozen?'Points cleared. Tap the four corners again.':'Points cleared.')};
-document.getElementById('undo').onclick=()=>{points.pop();draw();document.getElementById('calculate').disabled=points.length!==4;document.getElementById('undo').disabled=points.length===0;resultEl.textContent='Point removed. '+points.length+' of 4 selected.'};
-document.getElementById('calculate').onclick=()=>{
- if(points.length!==4)return;
- const dist=(a,b)=>Math.hypot((b.x-a.x)*displayW,(b.y-a.y)*displayH);
- const top=dist(points[0],points[1]),right=dist(points[1],points[2]),bottom=dist(points[2],points[3]),left=dist(points[3],points[0]);
- const avg=(top+right+bottom+left)/4, skew=(Math.max(top,bottom,left,right)-Math.min(top,bottom,left,right))/avg*100;
- resultEl.innerHTML=`Average edge length: ${avg.toFixed(1)} camera pixels<br>Top / bottom: ${top.toFixed(1)} / ${bottom.toFixed(1)} px<br>Left / right: ${left.toFixed(1)} / ${right.toFixed(1)} px<br>Edge-length variation: ${skew.toFixed(1)}%`;
- setStatus('Measurement complete. This is a camera visibility check, not a projector calibration.','good');
-};
-window.addEventListener('resize',()=>{if(video.videoWidth)fitCanvas()});
-</script>
-</body>
-</html>
+const video=document.getElementById('video'),snap=document.getElementById('snapshot'),marks=document.getElementById('marks'),sctx=snap.getContext('2d'),mctx=marks.getContext('2d');
+let stream=null,frozen=false,points=[],grid=100,viewW=0,viewH=0;
+const statusEl=document.getElementById('cameraStatus'),resultEl=document.getElementById('result');
+function status(t){statusEl.textContent=t}
+function setGrid(n){grid=Math.max(30,Math.min(300,n));document.getElementById('projectorGrid').style.backgroundSize=grid+'px '+grid+'px';document.getElementById('gridSize').textContent='Grid spacing: '+grid+' screen pixels';document.getElementById('gridLabel').textContent=grid+' px squares'}
+function resizeLayers(){const src=frozen?snap:video,r=src.getBoundingClientRect();if(!r.width||!r.height)return;viewW=r.width;viewH=r.height;let d=Math.max(1,devicePixelRatio||1);marks.style.width=r.width+'px';marks.style.height=r.height+'px';marks.width=Math.round(r.width*d);marks.height=Math.round(r.height*d);mctx.setTransform(d,0,0,d,0,0);drawMarks()}
+function drawMarks(){if(!viewW||!viewH)return;mctx.clearRect(0,0,viewW,viewH);points.forEach((p,i)=>{let x=p.x*viewW,y=p.y*viewH;mctx.beginPath();mctx.arc(x,y,7,0,Math.PI*2);mctx.fillStyle='#f97316';mctx.fill();mctx.strokeStyle='white';mctx.lineWidth=2;mctx.stroke();mctx.fillStyle='white';mctx.font='bold 15px system-ui';mctx.fillText(String(i+1),x+10,y-9)});if(points.length>1){mctx.beginPath();mctx.moveTo(points[0].x*viewW,points[0].y*viewH);points.slice(1).forEach(p=>mctx.lineTo(p.x*viewW,p.y*viewH));if(points.length===4)mctx.closePath();mctx.strokeStyle='#22c55e';mctx.lineWidth=3;mctx.stroke()}}
+async function startCamera(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});video.srcObject=stream;await video.play();video.onloadedmetadata=()=>{resizeLayers();status('Rear camera running. Projector grid is available separately.');document.getElementById('freeze').disabled=false}}catch(e){status('Camera error: '+e.message+'. Check Safari camera permission and use the HTTPS website.')}}
+function freezeCamera(){if(!video.videoWidth)return;snap.width=video.videoWidth;snap.height=video.videoHeight;sctx.drawImage(video,0,0,snap.width,snap.height);video.style.display='none';snap.style.display='block';frozen=true;document.getElementById('freeze').disabled=true;document.getElementById('resume').disabled=false;points=[];resultEl.textContent='No points selected.';resizeLayers();status('Camera image frozen. Tap the four corners of a printed square.')}
+function resumeCamera(){snap.style.display='none';video.style.display='block';video.play();frozen=false;points=[];resizeLayers();document.getElementById('freeze').disabled=false;document.getElementById('resume').disabled=true;document.getElementById('calculate').disabled=true;document.getElementById('undo').disabled=true;resultEl.textContent='No points selected.';status('Camera running.')}
+marks.addEventListener('pointerdown',e=>{if(!frozen||points.length>=4)return;let r=marks.getBoundingClientRect();points.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});drawMarks();document.getElementById('calculate').disabled=points.length!==4;document.getElementById('undo').disabled=points.length===0;if(points.length===4)status('Four points marked. Check the green outline.')});
+function clearPoints(){points=[];drawMarks();document.getElementById('calculate').disabled=true;document.getElementById('undo').disabled=true;resultEl.textContent='No points selected.'}
+document.getElementById('start').onclick=startCamera;document.getElementById('freeze').onclick=freezeCamera;document.getElementById('resume').onclick=resumeCamera;document.getElementById('clear').onclick=clearPoints;document.getElementById('undo').onclick=()=>{points.pop();drawMarks();document.getElementById('calculate').disabled=points.length!==4;document.getElementById('undo').disabled=points.length===0};
+document.getElementById('calculate').onclick=()=>{if(points.length!==4)return;const d=(a,b)=>Math.hypot((b.x-a.x)*viewW,(b.y-a.y)*viewH),e=[d(points[0],points[1]),d(points[1],points[2]),d(points[2],points[3]),d(points[3],points[0])],avg=e.reduce((a,b)=>a+b,0)/4,v=(Math.max(...e)-Math.min(...e))/avg*100;resultEl.innerHTML='Average edge: '+avg.toFixed(1)+' camera pixels<br>Top: '+e[0].toFixed(1)+' px · Right: '+e[1].toFixed(1)+' px<br>Bottom: '+e[2].toFixed(1)+' px · Left: '+e[3].toFixed(1)+' px<br>Edge-length variation: '+v.toFixed(1)+'%';status('Measurement complete. Camera-image measurement only; not yet projector scale calibration.')};
+function projector(on){document.getElementById('projector').style.display=on?'block':'none'}
+document.getElementById('showProjector').onclick=()=>projector(true);document.getElementById('exitProjector').onclick=()=>projector(false);
+document.getElementById('larger').onclick=()=>setGrid(grid+5);document.getElementById('smaller').onclick=()=>setGrid(grid-5);document.getElementById('resetGrid').onclick=()=>setGrid(100);document.getElementById('gridPlus').onclick=()=>setGrid(grid+5);document.getElementById('gridMinus').onclick=()=>setGrid(grid-5);
+window.addEventListener('resize',()=>{if(video.videoWidth)resizeLayers()});setGrid(100);
+</script></body></html>
