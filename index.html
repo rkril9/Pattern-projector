@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Pattern Projector – Camera & Mirroring Test</title>
+<style>
+:root { color-scheme: dark; --line: rgba(30,220,120,.78); --bg:#101820; --panel:#1d2935; }
+* { box-sizing:border-box }
+html,body { margin:0; width:100%; min-height:100%; background:var(--bg); color:#f4f7fa; font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+body { padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom); }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 2px; }
+h1 { font-size:19px; margin:0; font-weight:650 }
+#status { font-size:12px; color:#ffd479; text-align:right }
+main { max-width:1000px; margin:auto }
+.controls { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 14px }
+button { border:1px solid #536475; border-radius:10px; padding:11px 14px; background:#263747; color:white; font-size:14px; font-weight:600 }
+button.primary { background:#146c43; border-color:#269b68 }
+button:disabled { opacity:.45 }
+.stage { position:relative; width:100%; height:min(65vh,620px); min-height:300px; overflow:hidden; border:1px solid #526171; border-radius:12px; background:#070b10; }
+#grid { position:absolute; inset:0; background-color:#080e14;
+ background-image:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(to bottom,var(--line) 1px,transparent 1px);
+ background-size:48px 48px; background-position:0 0; }
+#grid:after { content:""; position:absolute; left:48px; top:48px; width:96px; height:96px; border:3px solid #ff4e55; box-shadow:0 0 0 1px #111; }
+#gridLabel { position:absolute; left:54px; top:154px; color:#ff777d; background:#080e14; padding:3px 6px; font-size:12px; }
+#camBox { position:absolute; right:10px; top:10px; width:min(28%,220px); aspect-ratio:4/3; background:#202b36; border:2px solid #fff; border-radius:8px; overflow:hidden; z-index:3; }
+#video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+#camPlaceholder { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:8px; font-size:12px; color:#c6d0d9 }
+#hint { margin:12px 2px; color:#c8d2dc; font-size:13px; line-height:1.45 }
+#results { padding:12px; background:var(--panel); border-radius:10px; margin-top:12px; font-size:13px; line-height:1.5 }
+.small { opacity:.75; font-size:12px }
+body.projector #camBox { width:160px; opacity:.9 }
+body.projector header, body.projector .controls, body.projector #hint, body.projector #results { display:none }
+body.projector { padding:0 }
+body.projector .stage { height:100vh; min-height:100vh; border:0; border-radius:0 }
+@media (orientation:portrait) { .stage { height:58vh } }
+</style>
+</head>
+<body>
+<main>
+<header><h1>Pattern Projector · Compatibility Test</h1><div id="status">Camera not started</div></header>
+<div class="controls">
+<button class="primary" id="start">Start rear camera</button>
+<button id="stop" disabled>Stop camera</button>
+<button id="project">Projector view</button>
+<button id="exit" disabled>Exit projector view</button>
+<button id="torch" disabled>Flashlight off</button>
+</div>
+<section class="stage" id="stage" aria-label="Calibration grid">
+  <div id="grid"></div><div id="gridLabel">RED BOX: 2 × 2 grid units</div>
+  <div id="camBox"><video id="video" autoplay muted playsinline></video><div id="camPlaceholder">Camera preview will appear here</div></div>
+</section>
+<div id="hint">Test sequence: connect the iPad to the projector using screen mirroring, then tap <b>Start rear camera</b>. Confirm that the camera preview appears here and that the grid and preview are both visible on the projector. The grid is a test pattern, not yet a calibrated one-inch grid.</div>
+<div id="results"><b>What this test checks</b><br>1. Safari can request and start the rear camera.<br>2. The camera stream stays active while the page is mirrored.<br>3. The projected grid remains visible at the same time.<br><span class="small">Camera access requires this page to be opened from a secure HTTPS website (or localhost). Opening the downloaded file directly may not allow camera access.</span></div>
+</main>
+<script>
+const video = document.getElementById('video');
+const statusEl = document.getElementById('status');
+const placeholder = document.getElementById('camPlaceholder');
+const startBtn = document.getElementById('start');
+const stopBtn = document.getElementById('stop');
+const projectBtn = document.getElementById('project');
+const exitBtn = document.getElementById('exit');
+const torchBtn = document.getElementById('torch');
+let stream = null, track = null, torchOn = false;
+
+function setStatus(text, good=false) {
+  statusEl.textContent = text;
+  statusEl.style.color = good ? '#80e0a9' : '#ffd479';
+}
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setStatus('Camera unavailable – use HTTPS', false);
+    alert('Safari camera access requires HTTPS. Upload this page to a secure web host, then open that HTTPS address on your iPad.');
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1280 }, height:{ ideal:720 } }
+    });
+    video.srcObject = stream;
+    await video.play();
+    track = stream.getVideoTracks()[0];
+    placeholder.style.display = 'none';
+    startBtn.disabled = true; stopBtn.disabled = false;
+    const settings = track.getSettings ? track.getSettings() : {};
+    setStatus('Camera running' + (settings.width ? ` · ${settings.width}×${settings.height}` : ''), true);
+    torchBtn.disabled = !(track.getCapabilities && track.getCapabilities().torch);
+    track.onended = () => { setStatus('Camera stopped'); stopCamera(); };
+  } catch (err) {
+    setStatus('Camera could not start');
+    alert('Could not start the camera: ' + err.name + (err.message ? ' – ' + err.message : '') + '. Check Safari camera permission and try again.');
+  }
+}
+function stopCamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; track = null; video.srcObject = null;
+  placeholder.style.display = 'grid';
+  startBtn.disabled = false; stopBtn.disabled = true; torchBtn.disabled = true;
+  setStatus('Camera stopped');
+}
+startBtn.addEventListener('click', startCamera);
+stopBtn.addEventListener('click', stopCamera);
+projectBtn.addEventListener('click', async () => {
+  document.body.classList.add('projector');
+  projectBtn.disabled = true; exitBtn.disabled = false;
+  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); } catch(e) {}
+});
+exitBtn.addEventListener('click', async () => {
+  document.body.classList.remove('projector');
+  projectBtn.disabled = false; exitBtn.disabled = true;
+  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch(e) {}
+});
+torchBtn.addEventListener('click', async () => {
+  if (!track) return;
+  try {
+    torchOn = !torchOn;
+    await track.applyConstraints({advanced:[{torch:torchOn}]});
+    torchBtn.textContent = torchOn ? 'Flashlight on' : 'Flashlight off';
+  } catch(e) { torchOn = false; alert('This iPad camera does not expose flashlight control.'); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && stream) setStatus('Page backgrounded – checking camera on return');
+  else if (!document.hidden && stream && track && track.readyState === 'live') setStatus('Camera running', true);
+});
+</script>
+</body>
+</html>
